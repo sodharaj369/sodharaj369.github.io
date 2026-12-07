@@ -9,6 +9,95 @@
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
   // =========================================================
+  // DYNAMIC YEARS, TENURE & PROJECT COUNTS
+  // =========================================================
+  (function updateDynamicTimeData() {
+    const now = new Date();
+    const nowYM = { y: now.getFullYear(), m: now.getMonth() + 1 };
+    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    function parseYM(str) {
+      const parts = String(str || "").split("-").map(Number);
+      if (parts.length !== 2 || !parts[0] || !parts[1]) return null;
+      return { y: parts[0], m: parts[1] };
+    }
+
+    function monthsBetween(startStr, endStr) {
+      const start = parseYM(startStr);
+      if (!start) return 0;
+      const end = endStr ? parseYM(endStr) : nowYM;
+      if (!end) return 0;
+      return Math.max(0, (end.y - start.y) * 12 + (end.m - start.m));
+    }
+
+    function formatYearsValue(months, step) {
+      const raw = months / 12;
+      const stepped = step > 0 ? Math.floor(raw / step) * step : Math.floor(raw);
+      return Number.isInteger(stepped) ? String(stepped) : stepped.toFixed(1);
+    }
+
+    function formatDuration(months) {
+      const yrs = Math.floor(months / 12);
+      const mos = months % 12;
+      const parts = [];
+      if (yrs > 0) parts.push(yrs + (yrs === 1 ? " yr" : " yrs"));
+      if (mos > 0) parts.push(mos + (mos === 1 ? " mo" : " mos"));
+      return parts.length ? parts.join(" ") : "< 1 mo";
+    }
+
+    function formatMonthYear(ymStr) {
+      const ym = parseYM(ymStr);
+      if (!ym) return "";
+      return MONTHS[ym.m - 1] + " " + ym.y;
+    }
+
+    document.querySelectorAll("[data-years-since]").forEach((el) => {
+      const months = monthsBetween(el.dataset.yearsSince);
+      const step = parseFloat(el.dataset.yearsStep || "1");
+      const valStr = formatYearsValue(months, step);
+      const suffix = el.dataset.suffix !== undefined ? el.dataset.suffix : "+";
+      const display =
+        el.dataset.yearsFormat === "years" ? valStr + suffix + " years" : valStr + suffix;
+
+      if (el.hasAttribute("data-count")) {
+        el.dataset.count = valStr;
+        el.dataset.decimals = valStr.includes(".") ? "1" : "0";
+      }
+      el.textContent = display;
+    });
+
+    document.querySelectorAll("[data-exp-start]").forEach((el) => {
+      const startStr = el.dataset.expStart;
+      const endStr = el.dataset.expEnd || "";
+      const startLabel = formatMonthYear(startStr);
+      const endLabel = endStr ? formatMonthYear(endStr) : "Present";
+      const duration = formatDuration(monthsBetween(startStr, endStr));
+      if (startLabel) {
+        el.textContent = startLabel + " – " + endLabel + " · " + duration;
+      }
+    });
+
+    const projectCards = document.querySelectorAll("#nxTrack .track-card");
+    if (projectCards.length) {
+      const countStr = String(projectCards.length);
+      document.querySelectorAll("[data-project-count]").forEach((el) => {
+        if (el.hasAttribute("data-count")) el.dataset.count = countStr;
+        el.textContent = countStr;
+      });
+    }
+
+    const totalQaYears = formatYearsValue(monthsBetween("2020-01"), 1) + "+ years";
+    document
+      .querySelectorAll('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]')
+      .forEach((meta) => {
+        const content = meta.getAttribute("content");
+        if (content) {
+          meta.setAttribute("content", content.replace(/\b\d+\+ years\b/, totalQaYears));
+        }
+      });
+  })();
+
+  // =========================================================
   // SUBTLE CURSOR GLOW & CARD SPOTLIGHT SHEEN
   // =========================================================
   const cursorGlow = document.getElementById("cursorGlow");
