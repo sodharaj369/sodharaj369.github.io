@@ -2,11 +2,11 @@
 
 Personal resume & project showcase website for **Raj Sodha** (`sodharaj369`).
 
-## Included Files
-- `index.html` — Resume & selected GitHub projects showcase
-- `styles.css` — Light/dark theme + print-ready `@media print` stylesheet
-- `script.js` — Theme toggle, print trigger, and project category filter
-- `Raj-Sodha-Resume.pdf` — Downloadable resume PDF
+## Updating the résumé
+
+Edit the résumé content in `resume.html`. The public résumé page and the site's PDF download buttons read from that page. Keep the content inside `#resume-content` and use headings, paragraphs, and lists for new entries.
+
+`Raj-Sodha-Resume.pdf` is the fallback for visitors who cannot use JavaScript or load the PDF generator. Refresh it when you want the direct file URL and fallback to reflect a newer résumé.
 
 ## Deploy to GitHub Pages
 
