@@ -432,13 +432,13 @@
     });
   }
 
-  // Horizontal Travel Math (rAF-batched to avoid forced synchronous reflow)
+  // Horizontal Travel Math (rAF-batched desktop-only to avoid mobile forced reflow)
   let travelRaf = 0;
   function scheduleTrackTravel() {
-    if (travelRaf) return;
+    if (!trackEl || window.innerWidth < 1024 || travelRaf) return;
     travelRaf = requestAnimationFrame(() => {
       travelRaf = 0;
-      if (!trackEl) return;
+      if (!trackEl || window.innerWidth < 1024) return;
       const cards = trackEl.querySelectorAll(".track-card");
       if (!cards.length) return;
       const lastCard = cards[cards.length - 1];
@@ -605,7 +605,7 @@
 
   window.addEventListener("scroll", scheduleScrollSync, { passive: true });
   window.addEventListener("resize", scheduleScrollSync, { passive: true });
-  computeScrollTargets();
+  scheduleScrollSync();
 
   // =========================================================
   // 4. SMOOTH INTERSECTION REVEALS + KPI COUNT-UP

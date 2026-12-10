@@ -371,12 +371,12 @@ button {
    HERO ACTIONS TIGHT FIT
    ========================================================= */
 .hero-actions {
-  gap: 8px;
+  gap: 7px;
 }
 
 .hero-actions .btn {
-  padding: 9px 13px;
-  font-size: 0.82rem;
+  padding: 8px 11px;
+  font-size: 0.8rem;
   gap: 6px;
 }
 
@@ -531,8 +531,8 @@ button {
 .hero-layout {
   position: relative;
   display: grid;
-  grid-template-columns: 1.28fr 0.82fr;
-  gap: 48px;
+  grid-template-columns: 1.4fr 0.78fr;
+  gap: 38px;
   align-items: center;
 }
 
@@ -1463,29 +1463,38 @@ button {
 .hud-dots {
   display: flex;
   align-items: center;
-  gap: 5px;
-  margin-left: 4px;
+  gap: 0;
+  margin-left: 2px;
 }
 
 .hud-dot {
   position: relative;
-  width: 6px;
-  height: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: none;
-  border-radius: 999px;
-  background: var(--dark-border-strong);
+  background: transparent;
   cursor: pointer;
-  transition: width 0.25s var(--ease-out), background 0.2s ease;
 }
 
 .hud-dot::after {
   content: "";
-  position: absolute;
-  inset: -9px;
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--dark-border-strong);
+  transition: width 0.25s var(--ease-out), background 0.2s ease;
 }
 
 .hud-dot.active {
+  width: 26px;
+}
+
+.hud-dot.active::after {
   width: 18px;
   background: var(--accent-bright);
 }
