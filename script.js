@@ -140,19 +140,52 @@
       document.body.classList.remove("cursor-active");
     });
 
-    document
-      .querySelectorAll(".case-card, .track-card, .exp-card, .terminal, .portrait-card")
-      .forEach((card) => {
-        card.addEventListener(
-          "pointermove",
-          (e) => {
-            const r = card.getBoundingClientRect();
-            card.style.setProperty("--mx", e.clientX - r.left + "px");
-            card.style.setProperty("--my", e.clientY - r.top + "px");
-          },
-          { passive: true }
-        );
+    const spotlightCards = Array.from(
+      document.querySelectorAll(".case-card, .track-card, .exp-card, .terminal, .portrait-card")
+    );
+    const rectCache = new WeakMap();
+
+    spotlightCards.forEach((card) => {
+      let cardRaf = 0;
+      let latestX = 0;
+      let latestY = 0;
+
+      card.addEventListener("pointerenter", () => {
+        rectCache.set(card, card.getBoundingClientRect());
       });
+
+      card.addEventListener(
+        "pointermove",
+        (e) => {
+          latestX = e.clientX;
+          latestY = e.clientY;
+          if (cardRaf) return;
+          cardRaf = requestAnimationFrame(() => {
+            cardRaf = 0;
+            const r = rectCache.get(card) || card.getBoundingClientRect();
+            rectCache.set(card, r);
+            card.style.setProperty("--mx", latestX - r.left + "px");
+            card.style.setProperty("--my", latestY - r.top + "px");
+          });
+        },
+        { passive: true }
+      );
+    });
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        spotlightCards.forEach((c) => rectCache.delete(c));
+      },
+      { passive: true }
+    );
+    window.addEventListener(
+      "resize",
+      () => {
+        spotlightCards.forEach((c) => rectCache.delete(c));
+      },
+      { passive: true }
+    );
   }
 
   // =========================================================
@@ -363,6 +396,7 @@
   // 3. LERPED SMOOTH SCROLL CHOREOGRAPHY (Liquid-smooth physics)
   // =========================================================
   const header = document.getElementById("siteHeader");
+  const heroSticky = document.getElementById("heroSticky");
   const casesSection = document.getElementById("chapter-cases");
   const trackStage = document.getElementById("chapter-builds");
   const trackEl = document.getElementById("nxTrack");
@@ -398,23 +432,28 @@
     });
   }
 
-  // Horizontal Travel Math
-  function computeTrackTravel() {
-    if (!trackEl) return;
-    const cards = trackEl.querySelectorAll(".track-card");
-    if (!cards.length) return;
-    const lastCard = cards[cards.length - 1];
-    const trackRect = trackEl.getBoundingClientRect();
-    const lastRect = lastCard.getBoundingClientRect();
-    const padLeft = parseFloat(getComputedStyle(trackEl).paddingLeft) || 28;
-    const travel = Math.max(0, lastRect.right - trackRect.left - (window.innerWidth - padLeft) + 28);
-    root.style.setProperty("--h-travel", travel.toFixed(1) + "px");
+  // Horizontal Travel Math (rAF-batched to avoid forced synchronous reflow)
+  let travelRaf = 0;
+  function scheduleTrackTravel() {
+    if (travelRaf) return;
+    travelRaf = requestAnimationFrame(() => {
+      travelRaf = 0;
+      if (!trackEl) return;
+      const cards = trackEl.querySelectorAll(".track-card");
+      if (!cards.length) return;
+      const lastCard = cards[cards.length - 1];
+      const trackRect = trackEl.getBoundingClientRect();
+      const lastRect = lastCard.getBoundingClientRect();
+      const padLeft = parseFloat(getComputedStyle(trackEl).paddingLeft) || 28;
+      const travel = Math.max(0, lastRect.right - trackRect.left - (window.innerWidth - padLeft) + 28);
+      trackEl.style.setProperty("--h-travel", travel.toFixed(1) + "px");
+    });
   }
 
-  window.addEventListener("load", computeTrackTravel);
-  window.addEventListener("resize", computeTrackTravel);
+  window.addEventListener("load", scheduleTrackTravel, { passive: true });
+  window.addEventListener("resize", scheduleTrackTravel, { passive: true });
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(computeTrackTravel);
+    document.fonts.ready.then(scheduleTrackTravel);
   }
 
   function scrollTrackBy(dir) {
@@ -445,24 +484,58 @@
     );
   }
 
-  // Lerp State for Smooth Transitions
+  // Lerp State for Smooth Transitions (reads batched before writes)
   const scrollProgress = document.getElementById("scrollProgress");
   let targetHeroP = 0;
   let currHeroP = 0;
   let targetTrackP = 0;
   let currTrackP = 0;
   let lastScrollY = window.scrollY;
+  let scrollSyncRaf = 0;
   let animRaf = 0;
   let isInitialSync = true;
 
+  function applyHeroProgress(val) {
+    const target = heroSticky || root;
+    target.style.setProperty("--p-hero", val.toFixed(4));
+  }
+
+  function applyTrackProgress(val) {
+    const target = trackStage || root;
+    target.style.setProperty("--p-track", val.toFixed(4));
+  }
+
   function computeScrollTargets() {
+    scrollSyncRaf = 0;
     const y = window.scrollY;
     const vh = window.innerHeight || 800;
     const isDesktop = window.innerWidth >= 1024;
 
+    // 1. Batch all layout reads first
+    const docScrollHeight = document.documentElement.scrollHeight;
+    const casesTop = casesSection && isDesktop && !reducedMotion ? casesSection.getBoundingClientRect().top : 0;
+    const trackTop = trackStage && isDesktop ? trackStage.getBoundingClientRect().top : 0;
+    const trackTotal = trackStage && isDesktop ? Math.max(1, trackStage.offsetHeight - vh) : 1;
+    const chapterTops = chapters.map((ch) => ch.getBoundingClientRect().top);
+
+    // 2. Pure math & state updates
+    const docMax = Math.max(1, docScrollHeight - vh);
+    const pct = clamp01(y / docMax);
+
+    targetHeroP = casesSection && isDesktop && !reducedMotion ? clamp01((vh - casesTop) / vh) : 0;
+    targetTrackP = trackStage && isDesktop ? clamp01(clamp01(-trackTop / trackTotal) / 0.88) : 0;
+
+    let activeIdx = 0;
+    if (y + vh >= docScrollHeight - 48 && chapters.length) {
+      activeIdx = chapters.length - 1;
+    } else {
+      chapterTops.forEach((top, idx) => {
+        if (top <= vh * 0.45) activeIdx = idx;
+      });
+    }
+
+    // 3. Batch DOM writes
     if (scrollProgress) {
-      const docMax = Math.max(1, document.documentElement.scrollHeight - vh);
-      const pct = clamp01(y / docMax);
       scrollProgress.style.transform = "scaleX(" + pct.toFixed(4) + ")";
     }
 
@@ -474,27 +547,6 @@
       }
     }
     lastScrollY = y;
-
-    if (casesSection && isDesktop && !reducedMotion) {
-      const casesTop = casesSection.getBoundingClientRect().top;
-      targetHeroP = clamp01((vh - casesTop) / vh);
-    } else {
-      targetHeroP = 0;
-    }
-
-    if (trackStage && isDesktop) {
-      const rect = trackStage.getBoundingClientRect();
-      const total = Math.max(1, trackStage.offsetHeight - vh);
-      targetTrackP = clamp01(clamp01(-rect.top / total) / 0.88);
-    } else {
-      targetTrackP = 0;
-    }
-
-    // Active Section HUD
-    let activeIdx = 0;
-    chapters.forEach((ch, idx) => {
-      if (ch.getBoundingClientRect().top <= vh * 0.45) activeIdx = idx;
-    });
 
     const activeCh = chapters[activeIdx];
     if (activeCh) {
@@ -512,8 +564,8 @@
       isInitialSync = false;
       currHeroP = targetHeroP;
       currTrackP = targetTrackP;
-      root.style.setProperty("--p-hero", currHeroP.toFixed(4));
-      root.style.setProperty("--p-track", currTrackP.toFixed(4));
+      applyHeroProgress(currHeroP);
+      applyTrackProgress(currTrackP);
       return;
     }
 
@@ -522,13 +574,19 @@
     }
   }
 
+  function scheduleScrollSync() {
+    if (!scrollSyncRaf) {
+      scrollSyncRaf = requestAnimationFrame(computeScrollTargets);
+    }
+  }
+
   function stepLerp() {
     const ease = reducedMotion ? 1 : 0.14;
     currHeroP += (targetHeroP - currHeroP) * ease;
     currTrackP += (targetTrackP - currTrackP) * ease;
 
-    root.style.setProperty("--p-hero", currHeroP.toFixed(4));
-    root.style.setProperty("--p-track", currTrackP.toFixed(4));
+    applyHeroProgress(currHeroP);
+    applyTrackProgress(currTrackP);
 
     const settled =
       Math.abs(targetHeroP - currHeroP) < 0.0008 &&
@@ -539,14 +597,14 @@
     } else {
       currHeroP = targetHeroP;
       currTrackP = targetTrackP;
-      root.style.setProperty("--p-hero", currHeroP.toFixed(4));
-      root.style.setProperty("--p-track", currTrackP.toFixed(4));
+      applyHeroProgress(currHeroP);
+      applyTrackProgress(currTrackP);
       animRaf = 0;
     }
   }
 
-  window.addEventListener("scroll", computeScrollTargets, { passive: true });
-  window.addEventListener("resize", computeScrollTargets, { passive: true });
+  window.addEventListener("scroll", scheduleScrollSync, { passive: true });
+  window.addEventListener("resize", scheduleScrollSync, { passive: true });
   computeScrollTargets();
 
   // =========================================================

@@ -119,12 +119,10 @@ button {
     pointer-events: none;
     z-index: 115;
     opacity: 0;
-    background: radial-gradient(
-      circle,
-      rgba(59, 130, 246, 0.14) 0%,
-      rgba(59, 130, 246, 0.05) 42%,
-      transparent 72%
-    );
+    background: radial-gradient(circle,
+        rgba(59, 130, 246, 0.14) 0%,
+        rgba(59, 130, 246, 0.05) 42%,
+        transparent 72%);
     transition: opacity 0.25s ease;
     will-change: transform;
   }
@@ -155,11 +153,9 @@ button {
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.25s ease;
-  background: radial-gradient(
-    240px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(59, 130, 246, 0.09),
-    transparent 70%
-  );
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(59, 130, 246, 0.09),
+      transparent 70%);
 }
 
 .case-card:hover::before,
@@ -369,6 +365,19 @@ button {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+/* =========================================================
+   HERO ACTIONS TIGHT FIT
+   ========================================================= */
+.hero-actions {
+  gap: 8px;
+}
+
+.hero-actions .btn {
+  padding: 9px 13px;
+  font-size: 0.82rem;
+  gap: 6px;
 }
 
 /* =========================================================
@@ -1075,6 +1084,7 @@ button {
   from {
     stroke-dashoffset: 208;
   }
+
   to {
     stroke-dashoffset: 0;
   }
@@ -1458,6 +1468,7 @@ button {
 }
 
 .hud-dot {
+  position: relative;
   width: 6px;
   height: 6px;
   padding: 0;
@@ -1466,6 +1477,12 @@ button {
   background: var(--dark-border-strong);
   cursor: pointer;
   transition: width 0.25s var(--ease-out), background 0.2s ease;
+}
+
+.hud-dot::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
 }
 
 .hud-dot.active {
