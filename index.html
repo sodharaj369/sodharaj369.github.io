@@ -253,7 +253,7 @@
       <div class="container section-pad">
         <div class="section-head reveal">
           <span class="kicker">Selected Impact</span>
-          <h2>Where quality protects revenue.</h2>
+          <h2>Production bugs, releases &amp; test work.</h2>
           <p class="section-sub">
             Real-world payment pipelines, multi-system data integrations, and enterprise release ownership.
           </p>
@@ -273,15 +273,14 @@
             <h3>Catching Silent Notification &amp; Payment Integration Failures</h3>
             <p class="case-desc">
               <span data-years-since="2023-06" data-years-step="0.5" data-years-format="years">3.5+ years</span> as
-              Dedicated Senior Test Consultant safeguarding UK EdTech payment platforms, third-party
-              integrations, and financial data sync—catching subtle state mismatches between UI, APIs, and databases.
+              Dedicated Senior Test Consultant testing UK EdTech payment platforms, third-party
+              integrations, and financial data sync, catching subtle state mismatches between UI, APIs, and databases.
             </p>
             <div class="case-trio">
               <div>
                 <span class="split-label">Risk Spotted (Anonymised)</span>
                 <p>Push notifications silently failed when device <strong>FCM tokens</strong> went stale across
-                  re-logins
-                  or app updates—even while the client UI showed the flow as complete.</p>
+                  re-logins or app updates, even while the client UI showed the flow as complete.</p>
               </div>
               <div>
                 <span class="split-label">My Investigation</span>
@@ -291,9 +290,9 @@
               </div>
               <div>
                 <span class="split-label">Fix &amp; Ongoing Scope</span>
-                <p>Verified stale FCM tokens rotate cleanly on auth refresh and dispatch states match DB/App Insights
-                  logs—alongside payment retries, refunds, record matching, duplicate handling, and BrowserStack
-                  testing.</p>
+                <p>Verified stale FCM tokens rotate cleanly on auth refresh and dispatch states match DB and App
+                  Insights logs. Ongoing scope also covers payment retries, refunds, record matching, duplicate
+                  handling, and BrowserStack testing.</p>
               </div>
             </div>
             <div class="tag-row">
@@ -314,10 +313,10 @@
             <h3>Release Ownership, Risk Prioritisation &amp; Mentoring</h3>
             <p class="case-desc">
               Served as <strong>Domain SME</strong> for enterprise booking platforms used by <strong>Shell, Intel,
-                Jaguar Land Rover</strong>, and European universities—owning pre-release <strong>Azure DevOps</strong>
-              sign-off, building <strong>HospPostDeployChecks</strong> (a 7-phase Playwright post-deployment smoke suite
-              for booking creation, edits, reports, and CSV exports), prioritising risk-based coverage under deadlines,
-              and <strong>training junior QA engineers</strong>.
+                Jaguar Land Rover</strong>, and European universities. Owned pre-release <strong>Azure DevOps</strong>
+              sign-off, built <strong>HospPostDeployChecks</strong> (a 7-phase Playwright post-deploy smoke suite
+              for booking creation, edits, reports, and CSV exports), prioritised risk-based coverage under deadlines,
+              and <strong>trained junior QA engineers</strong>.
             </p>
             <div class="tag-row">
               <span>Release Sign-Off</span>
@@ -361,10 +360,10 @@
             </div>
             <h3>Third-Party Data Sync, File Processing &amp; Duplicate Prevention</h3>
             <p class="case-desc">
-              Validated data exchange across interconnected external platforms—testing <strong>record matching</strong>,
-              field mapping, incremental updates, <strong>duplicate handling</strong>, and automated file import/export
-              workflows by correlating REST API payloads with <strong>SQL Server</strong> state and
-              <strong>BrowserStack</strong> UI checks.
+              Validated data exchange across connected external systems, testing <strong>record matching</strong>,
+              field mapping rules, incremental updates, <strong>duplicate handling</strong>, and automated file
+              import/export jobs by checking REST API payloads against <strong>SQL Server</strong> tables and
+              <strong>BrowserStack</strong> UI runs.
             </p>
             <div class="tag-row">
               <span>Data Synchronisation</span>
@@ -382,10 +381,10 @@
             </div>
             <h3>Payment Retry Idempotency &amp; Ledger Reconciliation</h3>
             <p class="case-desc">
-              Built a reproducible checkout timeout and retry case (<code>504</code> → idempotent <code>200
-                CAPTURED</code>) where UI and API looked valid while <strong>SQL reconciliation</strong> surfaced
-              duplicate ledger debits (<code>BUG-PAY-1042</code>: £90.00 vs £45.00)—supporting a documented
-              <strong>NO-GO</strong> release decision verified in CI.
+              Public test sample demonstrating a checkout timeout and retry bug (<code>504</code> to idempotent
+              <code>200 CAPTURED</code>) where UI and API responses look clean while <strong>SQL reconciliation</strong>
+              catches duplicate ledger debits (<code>BUG-PAY-1042</code>: £90.00 vs £45.00), supporting a documented
+              <strong>NO-GO</strong> release gate checked in GitHub Actions CI.
             </p>
             <div class="case-foot">
               <div class="tag-row">
@@ -413,8 +412,8 @@
             <span class="kicker">How I Verify</span>
             <h2>Three-layer validation, not surface clicking.</h2>
             <p class="section-sub">
-              Most production bugs hide between layers—an HTTP 200 that writes duplicate rows, or a retry that breaks
-              ledger parity. Switch scenarios to inspect the workflow.
+              Most production bugs hide between layers: an HTTP 200 that writes duplicate rows, or a retry that breaks
+              ledger balance. Switch scenarios to inspect the workflow.
             </p>
 
             <div class="scenario-tabs no-print" role="tablist" aria-label="Verification scenarios">
@@ -567,8 +566,8 @@
               </div>
               <h3>LinkChecker</h3>
               <p>
-                Standalone accessibility &amp; URL health validator with automated screenshot capture and zero-CLI
-                double-click launcher.
+                Node.js utility that reads URLs from <code>urls.xlsx</code>, checks page accessibility, and saves
+                screenshots via a double-click <code>LinkChecker.bat</code> launcher.
               </p>
               <div class="tc-foot">
                 <span>Node.js · Validation</span>
@@ -584,8 +583,8 @@
               </div>
               <h3>QAMate</h3>
               <p>
-                Structured QA workflow project engineered around a deliberate “Ask first. Think second. Generate last.”
-                testing discipline.
+                Open-source AI QA assistant built around “Ask first. Think second. Generate last.” to think through
+                edge cases before generating test code.
               </p>
               <div class="tc-foot">
                 <span>TypeScript</span>
@@ -601,8 +600,8 @@
               </div>
               <h3>Ramos</h3>
               <p>
-                100% client-side Manifest V3 Chrome extension for business lead extraction, website intelligence,
-                executive discovery, and spreadsheet export.
+                Client-side Manifest V3 Chrome extension for Google Maps lead extraction and spreadsheet export with no
+                external server dependencies.
               </p>
               <div class="tc-foot">
                 <span>Chrome MV3 · Client-side</span>
@@ -618,9 +617,8 @@
               </div>
               <h3>Sales-Intel</h3>
               <p>
-                Lead discovery &amp; intelligence platform featuring deduplication, CSV import/export, email
-                verification,
-                and sales signal tracking.
+                Internal web app (TanStack Start, Supabase) for lead deduplication, CSV import/export, and email
+                verification.
               </p>
               <div class="tc-foot">
                 <span>TanStack Start · Supabase</span>
@@ -666,7 +664,7 @@
             <h2>Experience &amp; Credentials.</h2>
             <p class="section-sub">
               <span data-years-since="2020-01" data-years-format="years">6+ years</span> across UK fintech, enterprise
-              SaaS, and client delivery—backed by a Computer Science degree and
+              SaaS, and client delivery, backed by a Computer Science degree and
               Google Project Management certification.
             </p>
 
